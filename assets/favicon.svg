@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- causal attention matrix: lower-triangular, row-wise weights -->
+  <rect x="2.8" y="2.8" width="13.4" height="13.4" rx="1.5" fill="#e77500"/>
+  <rect x="2.8" y="17.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.55"/>
+  <rect x="17.8" y="17.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.9"/>
+  <rect x="2.8" y="32.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.3"/>
+  <rect x="17.8" y="32.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.5"/>
+  <rect x="32.8" y="32.8" width="13.4" height="13.4" rx="1.5" fill="#e77500"/>
+  <rect x="2.8" y="47.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.75"/>
+  <rect x="17.8" y="47.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.25"/>
+  <rect x="32.8" y="47.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.45"/>
+  <rect x="47.8" y="47.8" width="13.4" height="13.4" rx="1.5" fill="#e77500" opacity="0.95"/>
+</svg>
