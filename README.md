@@ -25,7 +25,7 @@ Every push to `main` redeploys within a minute or two.
 
 ## Updating
 
-- **New paper:** copy an existing `<article class="pub">` in `index.html` and edit it.
+- **New paper:** copy an existing `<article class="pub">` in `index.html` and edit it. Add a one-line summary in `.blurb`.
 - **New CV:** rebuild the resume, then `cp ../resume/variants/shaanil_resume_masters.pdf cv.pdf`.
 - **Last updated:** bump the date in the footer.
 

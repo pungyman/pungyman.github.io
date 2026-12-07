@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Apply a saved light/dark choice before first paint, so there's no flash of the wrong theme. -->
+  <script>
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <title>Shaanil Punglia</title>
   <meta name="description" content="Shaanil Punglia, Data Scientist on the AI Research team at Motilal Oswal. Generative modeling: language models, video generation, and tabular foundation models.">
   <meta name="author" content="Shaanil Punglia">
@@ -50,17 +57,27 @@
   <div class="container">
     <div class="social">
       <a class="email" href="#" data-user="shaanil.punglia" data-domain="icloud.com" title="Email" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-      <a href="https://scholar.google.com/citations?user=J_U9r1wAAAAJ&amp;hl=en" title="Google Scholar" aria-label="Google Scholar"><i class="ai ai-google-scholar"></i></a>
-      <a href="https://github.com/pungyman" title="GitHub" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-      <a href="https://www.linkedin.com/in/shaanil-punglia/" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="https://scholar.google.com/citations?user=J_U9r1wAAAAJ&amp;hl=en" title="Google Scholar" target="_blank" rel="noopener" aria-label="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+      <a href="https://github.com/pungyman" title="GitHub" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/shaanil-punglia/" title="LinkedIn" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
     </div>
-    <ul>
-      <li><a href="#top">about</a></li>
-      <li><a href="#research">research</a></li>
-      <li><a href="#motilal-oswal">work</a></li>
-      <li><a href="#internships">internships</a></li>
-      <li><a href="cv.pdf">cv</a></li>
-    </ul>
+    <div class="nav-right">
+      <ul id="nav-links">
+        <li><a href="#top">about</a></li>
+        <li><a href="#research">research</a></li>
+        <li><a href="#motilal-oswal">work</a></li>
+        <li><a href="#internships">internships</a></li>
+        <li><a href="#education">education</a></li>
+        <li><a href="cv.pdf" target="_blank" rel="noopener">cv</a></li>
+      </ul>
+      <button type="button" class="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+        <i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i>
+      </button>
+      <!-- Phones only: the links collapse behind this button. -->
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-controls="nav-links" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
   </div>
 </nav>
 
@@ -77,8 +94,8 @@
 
     <p>
       I am a Data Scientist on the AI Research team at
-      <a href="https://www.motilaloswal.com/">Motilal Oswal</a>, working under
-      <a href="https://scholar.google.com/citations?user=-zZtuB4AAAAJ&amp;hl=en&amp;view_op=list_works&amp;sortby=pubdate">Dr. Neha Bhargava</a>.
+      <a href="https://www.motilaloswal.com/" target="_blank" rel="noopener">Motilal Oswal</a>, working under
+      <a href="https://scholar.google.com/citations?user=-zZtuB4AAAAJ&amp;hl=en&amp;view_op=list_works&amp;sortby=pubdate" target="_blank" rel="noopener">Dr. Neha Bhargava</a>.
       My current work is on building a domain-specific tabular foundation model for financial tabular data.
       Previously, I worked on activation steering and parameter-efficient fine-tuning to improve small language
       models on low-resource languages such as Bengali and Telugu. Check out
@@ -87,21 +104,16 @@
     </p>
 
     <p>
-      Before graduating from BITS Pilani, Goa with a degree in Electronics &amp; Instrumentation and a minor in Finance,
-      I had brief but pleasant stints at <a href="#internships">UBS and SEBI</a>.
+      Before graduating from <a href="https://www.bits-pilani.ac.in/goa/" target="_blank" rel="noopener">BITS Pilani, Goa</a> with a degree in Electronics &amp; Instrumentation and a minor in Finance,
+      I did data science internships at <a href="https://www.ubs.com/global/en.html" target="_blank" rel="noopener">UBS</a>&rsquo;s corporate credit risk department, and the <a href="https://www.sebi.gov.in/" target="_blank" rel="noopener">Securities and Exchange Board of India</a>&rsquo;s market regulation department.
     </p>
 
     <p>
-      I have also had the pleasure of collaborating with
-      <a href="https://scholar.google.com/citations?user=Goo6h5EAAAAJ&amp;hl=en&amp;view_op=list_works&amp;sortby=pubdate">Dr. Manogna R.L.</a>
-      (Department of Economics and Finance, BITS Pilani, Goa) on a custom deep learning architecture for wheat yield
-      forecasting in India. See the paper <a href="#deepwheat">here</a>.
-    </p>
-
-    <p>
-      My main interests are in generative modeling. I have had the fortune to work with
-      <a href="#beyond-accuracy">language models</a>, <a href="#video-generation">video generation models</a>,
-      and most recently, tabular foundation models.
+      Besides finance, I have also applied deep learning to agricultural yield forecasting.
+      <a href="#deepwheat">My work</a> with
+      <a href="https://scholar.google.com/citations?user=Goo6h5EAAAAJ&amp;hl=en&amp;view_op=list_works&amp;sortby=pubdate" target="_blank" rel="noopener">Dr. Manogna R.L.</a>
+      shows how weather data, soil data, and remote-sensing indices can be combined to make wheat yield
+      forecasting more accurate in India.
     </p>
   </section>
 
@@ -110,16 +122,19 @@
     <h2>research</h2>
 
     <article class="pub" id="beyond-accuracy">
-      <div class="title"><a href="https://aclanthology.org/2026.multilll-1.2/">Beyond Accuracy: What Language-Subspace Interventions Capture, Remove, and Improve</a></div>
+      <div class="title"><a href="https://aclanthology.org/2026.multilll-1.2/" target="_blank" rel="noopener">Beyond Accuracy: What Language-Subspace Interventions Capture, Remove, and Improve</a></div>
       <div class="author"><em>Shaanil Punglia</em>, Dadhichi Telwadkar, Vaibhav Rathore, Siddharth Sureka, and Neha Bhargava</div>
-      <div class="periodical"><em>Multi-LLL Workshop @ AACL-IJCNLP 2026</em></div>
+      <div class="periodical"><em>Multi-LLL Workshop @ AACL-IJCNLP</em>, 2026</div>
       <div class="links">
         <button class="btn" type="button" aria-expanded="false" aria-controls="beyond-accuracy-abs">abs</button>
-        <a class="btn" href="https://arxiv.org/abs/2611.05278">arxiv</a>
-        <a class="btn" href="https://aclanthology.org/2026.multilll-1.2.pdf">pdf</a>
-        <a class="btn" href="https://github.com/pungyman/BeyondAccuracy">code</a>
+        <a class="btn" href="https://aclanthology.org/2026.multilll-1.2/" target="_blank" rel="noopener">paper</a>
+        <a class="btn" href="https://github.com/pungyman/BeyondAccuracy" target="_blank" rel="noopener">code</a>
         <button class="btn" type="button" aria-expanded="false" aria-controls="beyond-accuracy-bib">bib</button>
       </div>
+      <p class="blurb">
+        Removing &ldquo;language subspaces&rdquo; from an LLM&rsquo;s activations can raise multilingual math accuracy,
+        but the largest gain comes at the cost of answering in the wrong language.
+      </p>
       <div class="reveal abstract" id="beyond-accuracy-abs" hidden>
             Language-subspace interventions aim to improve multilingual reasoning by suppressing language-related components
             in mid-layer activations. Using MATH and MGSM across four open-weight LLMs, we ask three questions: do estimated
@@ -154,15 +169,19 @@
     </article>
 
     <article class="pub" id="deepwheat">
-      <div class="title"><a href="https://www.nature.com/articles/s41598-026-56576-5">A Hybrid Deep Learning Approach for Winter Wheat Yield Prediction: Evidence from Leveraging Multi-Source Data</a></div>
+      <div class="title"><a href="https://www.nature.com/articles/s41598-026-56576-5" target="_blank" rel="noopener">A Hybrid Deep Learning Approach for Winter Wheat Yield Prediction: Evidence from Leveraging Multi-Source Data</a></div>
       <div class="author">Manogna R.L., <em>Shaanil Punglia</em>, and Siddhant Tushar Joshi</div>
-      <div class="periodical"><em>Scientific Reports</em>, 16, 28538 (2026)</div>
+      <div class="periodical"><em>Scientific Reports</em>, 16, 28538, 2026</div>
       <div class="links">
         <button class="btn" type="button" aria-expanded="false" aria-controls="deepwheat-abs">abs</button>
-        <a class="btn" href="https://www.nature.com/articles/s41598-026-56576-5">paper</a>
-        <a class="btn" href="https://github.com/pungyman/DeepWheat">code</a>
+        <a class="btn" href="https://www.nature.com/articles/s41598-026-56576-5" target="_blank" rel="noopener">paper</a>
+        <a class="btn" href="https://github.com/pungyman/DeepWheat" target="_blank" rel="noopener">code</a>
         <button class="btn" type="button" aria-expanded="false" aria-controls="deepwheat-bib">bib</button>
       </div>
+      <p class="blurb">
+        We benchmark nine model classes for district-level wheat yield forecasting in India; our CNN&ndash;BiLSTM&ndash;attention
+        hybrid is the most accurate, with its edge concentrated in stress years such as dry 2023.
+      </p>
       <div class="reveal abstract" id="deepwheat-abs" hidden>
             Accurate district-level wheat yield forecasts are critical for food security planning, supply-chain management,
             and agricultural policy in India, the world&rsquo;s second-largest wheat producer. We benchmark nine model classes
@@ -199,41 +218,44 @@
 
   <!-- ==================== WORK AT MOTILAL OSWAL ==================== -->
   <section id="motilal-oswal">
-    <h2>work at motilal oswal</h2>
+    <h2>work at <a href="https://www.motilaloswal.com/" target="_blank" rel="noopener">motilal oswal</a></h2>
     <p class="section-sub">Data Scientist, AI Research &middot; Mumbai &middot; Sep 2024 &ndash; present</p>
 
     <article class="item" id="portfolio-management">
       <h3>Portfolio management</h3>
       <p>
-        Automated periodic rebalancing for six long-only Indian equity funds (INR 2.5B+ combined AUM). Buy orders come
-        from market volatility and quarterly earnings data, using Caruana-style ensemble selection across linear,
-        tree-based, and deep learning models; take-profit and stop-loss levels are calibrated with Monte Carlo simulations
-        on synthetic price paths. The funds have outperformed the NIFTY 500 in 70% of quarters since deployment.
+        Deployed nearly &#8377;250 crore (~$30M) of the firm&rsquo;s proprietary capital across six long-only Indian equity
+        portfolios. Buy orders come from a Caruana-style ensemble of linear, tree-based, and deep learning models trained on
+        market volatility and quarterly earnings data. Sell orders come from take-profit and stop-loss levels calibrated with
+        Monte Carlo simulations on synthetic price paths. Capital is committed only after walk-forward validation, ablations,
+        sensitivity analysis, and Value-at-Risk estimates, with configurations chosen from a risk&ndash;return Pareto frontier.
       </p>
     </article>
 
     <article class="item" id="video-generation">
       <h3>Digital twin video generation</h3>
       <p>
-        A text-to-video pipeline behind Motilal Oswal&rsquo;s market-outlook videos
-        (<a href="https://www.youtube.com/watch?v=rdsR6cAgdCY">example</a>), chaining text-to-speech with an
-        audio-conditioned latent diffusion lip-sync model. I fine-tuned the U-Net on internal speaker data, making the
-        generated mouth shapes more faithful to each speaker, and redesigned inference as a streaming pipeline that
-        generates frames in small chunks, raising the maximum video length from 10 seconds to 30 minutes at the same VRAM budget.
+        Developed the text-to-video pipeline used to produce Motilal Oswal&rsquo;s market-outlook videos
+        (<a href="https://www.youtube.com/watch?v=rdsR6cAgdCY" target="_blank" rel="noopener">example</a>). Speech is
+        synthesized with a text-to-speech model and lip-synced with
+        <a href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">LatentSync</a>, an audio-conditioned
+        latent diffusion model. Fine-tuned LatentSync on internal speaker data to improve lip-sync fidelity for individual
+        speakers. Because the available GPUs could not accommodate full fine-tuning, DeepSpeed was used to reduce memory usage
+        through gradient checkpointing, mixed-precision training, and offloading optimizer states to the CPU.
       </p>
     </article>
 
     <article class="item" id="graph-learning">
       <h3>GNN-based stock downside forecasting</h3>
       <p>
-        A temporal graph neural network in PyTorch Geometric for scoring pre-market short candidates. Stocks are nodes,
+        Developed a temporal graph neural network in PyTorch Geometric that scores pre-market short candidates. Stocks are nodes,
         edges come from rolling correlations, and GRUs encode each stock&rsquo;s feature sequence before graph-attention
         classification. It reaches 68% precision on next-day downside signals.
       </p>
     </article>
 
     <p class="also-see">
-      Also see <a href="https://github.com/pungyman/EntryDesk">EntryDesk</a>, my entry to the ACM ICAIF 2026 Trading Agent
+      Also see <a href="https://github.com/pungyman/EntryDesk" target="_blank" rel="noopener">EntryDesk</a>, my entry to the ACM ICAIF 2026 Trading Agent
       Competition: four LLM analyst agents write independent reports for a portfolio-manager agent, whose draft passes a
       deterministic risk check before it becomes the starting portfolio.
     </p>
@@ -245,25 +267,64 @@
 
     <article class="item">
       <div class="item-head">
-        <h3>UBS <span class="role">&middot; Quant Risk Analyst Intern</span></h3>
-        <span class="when">Jan &ndash; Jul 2024</span>
+        <h3><a href="https://www.ubs.com/global/en.html" target="_blank" rel="noopener">UBS</a> <span class="role">&middot; Quant Risk Analyst Intern</span></h3>
+        <span class="when">Mumbai, India &middot; Jan &ndash; Jul 2024</span>
       </div>
       <p>
         Recalibrated corporate credit risk models in R, including recovery ratios and CDS-spread-implied ratings, after
-        the UBS&ndash;Credit Suisse merger, and validated the updates with statistical back-testing against Basel III
+        the June 2023 UBS&ndash;Credit Suisse merger, and validated the updates with statistical back-testing against Basel III
         capital requirements, securing approval for implementation.
       </p>
     </article>
 
     <article class="item">
       <div class="item-head">
-        <h3>SEBI <span class="role">&middot; Data Science Intern</span></h3>
-        <span class="when">Summer 2023</span>
+        <h3><a href="https://www.sebi.gov.in/" target="_blank" rel="noopener">SEBI</a> <span class="role">&middot; Data Science Intern</span></h3>
+        <span class="when">Mumbai, India &middot; Summer 2023</span>
       </div>
       <p>
         Contributed to an ETL pipeline joining an IBM DB2 warehouse with National Stock Exchange feeds to monitor 70M+
         daily transactions for compliance, and wrote automated validation scripts to flag inconsistencies.
       </p>
+    </article>
+  </section>
+
+  <!-- ==================== EDUCATION ==================== -->
+  <section id="education">
+    <h2>education</h2>
+
+    <article class="item">
+      <div class="item-head">
+        <h3><a href="https://www.bits-pilani.ac.in/goa/" target="_blank" rel="noopener">BITS Pilani, Goa</a> <span class="role">&middot; B.E. Electronics &amp; Instrumentation, Minor in Finance</span></h3>
+        <span class="when">2020 &ndash; 2024</span>
+      </div>
+      <div class="coursework">
+        <span class="label">Mathematics</span>
+        <ul class="tags">
+          <li>Calculus</li>
+          <li>Linear Algebra</li>
+          <li>Differential Equations</li>
+          <li>Probability &amp; Statistics</li>
+          <li>Discrete Mathematics</li>
+        </ul>
+      </div>
+      <div class="coursework">
+        <span class="label">Computing &amp; signals</span>
+        <ul class="tags">
+          <li>Computer Programming</li>
+          <li>Object-Oriented Programming</li>
+          <li>Signals &amp; Systems</li>
+          <li>Digital Image Processing</li>
+        </ul>
+      </div>
+      <div class="coursework">
+        <span class="label">Finance</span>
+        <ul class="tags">
+          <li>Derivatives &amp; Risk Management</li>
+          <li>Security Analysis &amp; Portfolio Management</li>
+          <li>Business Analysis &amp; Valuation</li>
+        </ul>
+      </div>
     </article>
   </section>
 
@@ -273,22 +334,56 @@
   <div class="container">
     <div class="social footer-social">
       <a class="email" href="#" data-user="shaanil.punglia" data-domain="icloud.com" title="Email" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-      <a href="https://scholar.google.com/citations?user=J_U9r1wAAAAJ&amp;hl=en" title="Google Scholar" aria-label="Google Scholar"><i class="ai ai-google-scholar"></i></a>
-      <a href="https://github.com/pungyman" title="GitHub" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-      <a href="https://www.linkedin.com/in/shaanil-punglia/" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="https://scholar.google.com/citations?user=J_U9r1wAAAAJ&amp;hl=en" title="Google Scholar" target="_blank" rel="noopener" aria-label="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+      <a href="https://github.com/pungyman" title="GitHub" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/shaanil-punglia/" title="LinkedIn" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
     </div>
     &copy; 2026 Shaanil Punglia. Last updated December 2026.
   </div>
 </footer>
 
 <script>
+  // Light/dark toggle: flip whichever theme is showing now and remember the choice.
+  document.querySelector(".theme-toggle").addEventListener("click", function () {
+    var root = document.documentElement;
+    var dark = root.dataset.theme
+      ? root.dataset.theme === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  // Phone menu: the button opens and closes the link list; picking a link,
+  // pressing Escape, or tapping outside the bar closes it again.
+  (function () {
+    var nav = document.querySelector(".site-nav");
+    var btn = nav.querySelector(".nav-toggle");
+    function setOpen(open) {
+      nav.classList.toggle("menu-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    }
+    btn.addEventListener("click", function () {
+      setOpen(!nav.classList.contains("menu-open"));
+    });
+    nav.querySelectorAll("#nav-links a").forEach(function (a) {
+      a.addEventListener("click", function () { setOpen(false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (!nav.contains(e.target)) setOpen(false);
+    });
+  })();
+
   // Assemble the email address at runtime so scrapers don't harvest it from the HTML.
   document.querySelectorAll("a.email").forEach(function (a) {
     a.href = "mailto:" + a.dataset.user + "@" + a.dataset.domain;
   });
 
   // ABS / BIB buttons show or hide the panel named in aria-controls.
-  document.querySelectorAll("button[aria-controls]").forEach(function (btn) {
+  document.querySelectorAll(".links button[aria-controls]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var panel = document.getElementById(btn.getAttribute("aria-controls"));
       var open = panel.hidden;
