@@ -96,7 +96,8 @@
       I am a Data Scientist on the AI Research team at
       <a href="https://www.motilaloswal.com/" target="_blank" rel="noopener">Motilal Oswal</a>, working under
       <a href="https://scholar.google.com/citations?user=-zZtuB4AAAAJ&amp;hl=en&amp;view_op=list_works&amp;sortby=pubdate" target="_blank" rel="noopener">Dr. Neha Bhargava</a>.
-      My current work is on building a domain-specific tabular foundation model for financial tabular data.
+      I am currently building a tabular foundation model for financial data, extending the TabPFN approach to the noisy,
+      non-stationary tables common in finance.
       Previously, I worked on activation steering and parameter-efficient fine-tuning to improve small language
       models on low-resource languages such as Bengali and Telugu. Check out
       <a href="#beyond-accuracy">my paper</a> on a phenomenon I uncovered while working on this, and
@@ -239,7 +240,7 @@
         (<a href="https://www.youtube.com/watch?v=rdsR6cAgdCY" target="_blank" rel="noopener">example</a>). Speech is
         synthesized with a text-to-speech model and lip-synced with
         <a href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">LatentSync</a>, an audio-conditioned
-        latent diffusion model. Fine-tuned LatentSync on internal speaker data to improve lip-sync fidelity for individual
+        latent diffusion model. I fine-tuned LatentSync on internal speaker data to improve lip-sync fidelity for individual
         speakers. Because the available GPUs could not accommodate full fine-tuning, DeepSpeed was used to reduce memory usage
         through gradient checkpointing, mixed-precision training, and offloading optimizer states to the CPU.
       </p>
@@ -248,9 +249,11 @@
     <article class="item" id="graph-learning">
       <h3>GNN-based stock downside forecasting</h3>
       <p>
-        Developed a temporal graph neural network in PyTorch Geometric that scores pre-market short candidates. Stocks are nodes,
-        edges come from rolling correlations, and GRUs encode each stock&rsquo;s feature sequence before graph-attention
-        classification. It reaches 68% precision on next-day downside signals.
+        Developed a temporal graph neural network for ranking pre-market short candidates. Downside moves tend to spread
+        between stocks that trade together, so the NIFTY 500 is modeled as a graph whose edges come from rolling
+        correlations between stock prices, updated as those relationships drift. A GRU encodes each stock&rsquo;s trailing
+        price behavior into node features, and graph attention layers learn which correlated neighbors matter most when
+        predicting the probability of a next-day move past a set downside threshold.
       </p>
     </article>
 
