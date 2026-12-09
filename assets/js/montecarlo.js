@@ -26,10 +26,13 @@
       paths.push(p);
     }
   }
+  // Size from the figure, never from the canvas itself: a canvas measured off its own pixel
+  // buffer (e.g. if the stylesheet is stale) grows by devicePixelRatio on every resize.
   function size() {
     var dpr = window.devicePixelRatio || 1;
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = fig.clientWidth; H = 230;
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function X(t) { return PADL + t / T * (W - PADL - PADR); }
   function Y(r) { return H / 2 - r / YMAX * (H / 2 - 10); }
@@ -122,6 +125,7 @@
     drag = null;
   });
 
-  addEventListener("resize", function () { size(); draw(grown ? T : 1); });
+  // phones fire resize when the address bar shows or hides; only redraw when the width changes
+  addEventListener("resize", function () { if (fig.clientWidth !== W) { size(); draw(grown ? T : 1); } });
   sample(); size(); draw(1);
 })();
