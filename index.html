@@ -219,42 +219,46 @@
 
   <!-- ==================== WORK AT MOTILAL OSWAL ==================== -->
   <section id="motilal-oswal">
-    <h2>work at <a href="https://www.motilaloswal.com/" target="_blank" rel="noopener">motilal oswal</a></h2>
-    <p class="section-sub">Data Scientist, AI Research &middot; Mumbai &middot; Sep 2024 &ndash; present</p>
+    <h2>work</h2>
+    <p class="section-sub"><a href="https://www.motilaloswal.com/" target="_blank" rel="noopener">Motilal Oswal</a> &middot; Data Scientist, AI Research &middot; Mumbai &middot; <span class="nowrap">Sep 2024 &ndash; present</span></p>
 
     <article class="item" id="portfolio-management">
       <h3>Portfolio management</h3>
-      <p>
-        Deployed nearly &#8377;250 crore (~$30M) of the firm&rsquo;s proprietary capital across six long-only Indian equity
-        portfolios. Buy orders come from a Caruana-style ensemble of linear, tree-based, and deep learning models trained on
-        market volatility and quarterly earnings data. Sell orders come from take-profit and stop-loss levels calibrated with
-        Monte Carlo simulations on synthetic price paths. Capital is committed only after walk-forward validation, ablations,
-        sensitivity analysis, and Value-at-Risk estimates, with configurations chosen from a risk&ndash;return Pareto frontier.
-      </p>
+      <ul class="trace">
+        <li>Deployed nearly &#8377;250 crore (~$30M) of the firm&rsquo;s proprietary capital across six long-only Indian
+          equity portfolios.</li>
+        <li>Buy orders come from a Caruana-style ensemble of linear, tree-based, and deep learning models trained on market
+          volatility and quarterly earnings data.</li>
+        <li>Sell orders come from take-profit and stop-loss levels calibrated with Monte Carlo simulations on synthetic
+          price paths.</li>
+      </ul>
     </article>
 
     <article class="item" id="video-generation">
       <h3>Digital twin video generation</h3>
-      <p>
-        Developed the text-to-video pipeline used to produce Motilal Oswal&rsquo;s market-outlook videos
-        (<a href="https://www.youtube.com/watch?v=rdsR6cAgdCY" target="_blank" rel="noopener">example</a>). Speech is
-        synthesized with a text-to-speech model and lip-synced with
-        <a href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">LatentSync</a>, an audio-conditioned
-        latent diffusion model. I fine-tuned LatentSync on internal speaker data to improve lip-sync fidelity for individual
-        speakers. Because the available GPUs could not accommodate full fine-tuning, DeepSpeed was used to reduce memory usage
-        through gradient checkpointing, mixed-precision training, and offloading optimizer states to the CPU.
-      </p>
+      <ul class="trace">
+        <li>Developed the text-to-video pipeline used to produce Motilal Oswal&rsquo;s market-outlook videos (<a
+          href="https://www.youtube.com/watch?v=rdsR6cAgdCY" target="_blank" rel="noopener">example</a>).</li>
+        <li>Speech is synthesized with a <a href="https://github.com/resemble-ai/chatterbox" target="_blank" rel="noopener">text-to-speech</a> model and lip-synced with <a
+          href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">LatentSync</a>, an
+          open-source audio-conditioned latent diffusion model.</li>
+        <li>I fine-tuned LatentSync on internal speaker data to improve lip-sync fidelity for individual speakers.</li>
+        <li>To fine-tune within limited GPU memory, I used <a href="https://github.com/deepspeedai/deepspeed"
+          target="_blank" rel="noopener">DeepSpeed</a> for mixed-precision training, gradient checkpointing, and
+          offloading optimizer states to the CPU.</li>
+      </ul>
     </article>
 
     <article class="item" id="graph-learning">
       <h3>GNN-based stock downside forecasting</h3>
-      <p>
-        Developed a temporal graph neural network for ranking pre-market short candidates. Downside moves tend to spread
-        between stocks that trade together, so the NIFTY 500 is modeled as a graph whose edges come from rolling
-        correlations between stock prices, updated as those relationships drift. A GRU encodes each stock&rsquo;s trailing
-        price behavior into node features, and graph attention layers learn which correlated neighbors matter most when
-        predicting the probability of a next-day move past a set downside threshold.
-      </p>
+      <ul class="trace">
+        <li>Developed a temporal graph neural network for ranking pre-market short candidates.</li>
+        <li>Downside moves tend to spread between stocks that trade together, so the NIFTY 500 is modeled as a graph whose
+          edges come from rolling correlations between stock prices, updated as those relationships drift.</li>
+        <li>A GRU encodes each stock&rsquo;s trailing price behavior into node features, and graph attention layers learn
+          which correlated neighbors matter most when predicting the probability of a next-day move past a set
+          downside threshold.</li>
+      </ul>
     </article>
 
     <p class="also-see">
@@ -389,6 +393,24 @@
     a.href = "mailto:" + a.dataset.user + "@" + a.dataset.domain;
   });
 
+  // Work bullets: run current down each circuit trace once it scrolls into view.
+  (function () {
+    var traces = document.querySelectorAll(".trace");
+    traces.forEach(function (ul) {
+      Array.prototype.forEach.call(ul.children, function (li, i) { li.style.setProperty("--i", i); });
+    });
+    if (!("IntersectionObserver" in window)) {
+      traces.forEach(function (ul) { ul.classList.add("live"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("live"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.35 });
+    traces.forEach(function (ul) { io.observe(ul); });
+  })();
+
   // ABS / BIB buttons show or hide the panel named in aria-controls.
   document.querySelectorAll(".links button[aria-controls]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -399,5 +421,7 @@
     });
   });
 </script>
+<script src="assets/js/montecarlo.js"></script>
+<script src="assets/js/pipeline.js"></script>
 </body>
 </html>
