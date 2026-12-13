@@ -11,7 +11,7 @@
     '<canvas aria-label="Interactive illustration: simulated price paths with draggable take-profit and stop-loss levels"></canvas>' +
     '<div class="stats"><span class="tp">take-profit hit <b>&ndash;</b></span><span class="sl">stop-loss hit <b>&ndash;</b></span>' +
     '<span class="op">still open <b>&ndash;</b></span></div>' +
-    '<figcaption>An illustration of Monte Carlo take-profit and stop-loss calibration, with simulated price paths. Drag the dashed lines to move the levels; tap elsewhere to resample.</figcaption>';
+    '<figcaption>An illustration of Monte Carlo take-profit and stop-loss calibration, with simulated price paths. For the chosen pair of levels, the readout shows the share of paths that reach take-profit first, stop-loss first, or neither by the horizon. Drag the dashed lines to move the levels; tap elsewhere to resample.</figcaption>';
   art.appendChild(fig);
   var cv = fig.querySelector("canvas"), c = cv.getContext("2d");
   var st = { tp: fig.querySelector(".tp b"), sl: fig.querySelector(".sl b"), op: fig.querySelector(".op b") };

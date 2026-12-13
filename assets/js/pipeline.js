@@ -109,7 +109,7 @@
     '<button class="btn" type="button" data-w="0" aria-pressed="false"><svg class="ico" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 L9 5 L2 9 Z"/></svg>base weights</button>' +
     '<button class="btn" type="button" data-w="1" aria-pressed="true"><svg class="ico" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 L9 5 L2 9 Z"/></svg>speaker-tuned</button></div>' +
     '<p class="dt-say" aria-live="polite"></p>' +
-    "<figcaption>An illustration of the text-to-video pipeline, with a simulated script, voice, speaker and video.</figcaption>";
+    "<figcaption>An illustration of the text-to-video pipeline, with a simulated script, voice, speaker and video. LatentSync regenerates the mouth in each frame of the reference video to match the speech; the two buttons compare its base weights with weights fine-tuned on the speaker, with the difference exaggerated for clarity. Press either one to play.</figcaption>";
   art.appendChild(fig);
 
   var stage = fig.querySelector(".dt-stage");
