@@ -85,8 +85,10 @@
       <div class="gn-scroll"><div class="gn-stage"></div></div>
       <span class="gn-phase"></span>
     </div>
-    <p class="gn-say" aria-live="polite">Select a stock to see which neighbours inform its forecast.</p>
-    <figcaption>Illustrative example using synthetic data. Thicker lines indicate greater attention.</figcaption>`;
+    <figcaption>
+      <div class="gn-say" aria-live="polite">Select a stock to see how its neighbours influence its forecast.</div>
+      Thicker edges indicate higher attention weights. All data are synthetic.
+    </figcaption>`;
   art.appendChild(fig);
   var stage = fig.querySelector(".gn-stage");
   var svg = el("svg", { viewBox: "0 0 " + VW + " " + VH, role: "group",
@@ -121,11 +123,6 @@
 
   var sayEl = fig.querySelector(".gn-say");
   const phase = fig.querySelector(".gn-phase");
-  function describe(step, caption) {
-    phase.textContent = step;
-    sayEl.innerHTML = caption;
-  }
-
   const strip = fig.querySelector(".gn-scroll");
 
   // ---------- drawing state -----------------------------------------------------------------
@@ -135,7 +132,7 @@
     e.setAttribute("class", "edge" + (cls ? " " + cls : ""));
     e.style.strokeWidth = w ? w.toFixed(2) : "";
   }
-  // Trace only the inward paths that bring new stocks into the target's neighbourhood.
+  // Show the simultaneous first-layer updates in two views, both using the original features.
   let frame;
   function selectTarget(c) {
     cancelAnimationFrame(frame);
@@ -149,69 +146,95 @@
 
     const direct = nbr[c];
     const outer = new Set();
-    const paths = [];
-    const duration = 1800;
-    const layerTwo = 400 + duration;
-    const prediction = layerTwo + duration;
-    function addPath(from, to, weight, start) {
-      const dot = el("circle", {r: 2.6 + 2 * weight, class: "msg", opacity: 0}, gD);
-      paths.push({from, to, weight, start, dot});
+    const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+    const senders = direct.length <= 2 ? direct.join(" and ") : "its " + count(direct.length, "neighbour");
+    function messages(to, layer) {
+      return nbr[to].map(from => ({from, to, weight: layer.weights[to][from]}));
     }
-    direct.forEach(n => {
-      nbr[n].forEach(m => {
-        if (m === c || direct.includes(m)) return;
-        outer.add(m);
-        addPath(m, n, first.weights[n][m], 400);
-      });
-      addPath(n, c, second.weights[c][n], layerTwo);
+    const neighbours = direct.flatMap(n => messages(n, first));
+    neighbours.forEach(({from}) => {
+      if (from !== c && !direct.includes(from)) outer.add(from);
     });
 
+    const views = [
+      {layer: 1, paths: messages(c, first),
+       caption: "<b>" + c + "</b> gathers information from " + senders + "."},
+      {layer: 1, paths: neighbours,
+       caption: "At the same time, each neighbour of <b>" + c + "</b> gathers information from its own neighbours."},
+      {layer: 2, paths: messages(c, second),
+       caption: "<b>" + c + "</b> combines information from its " + count(direct.length, "direct neighbour") +
+         " and, through " + (direct.length === 1 ? "it" : "them") + ", " + count(outer.size, "stock") + " two hops away."}
+    ];
+
+    // Reserve all four rows on selection so later captions never move the page.
+    const label = (100 * sigmoid(-1.85 + 4 * second.values[c])).toFixed(1) + "%";
+    const prediction = "The model gives <b>" + c + "</b> a <b>" + label +
+      "</b> chance of closing <b>3%</b> or more <b>below</b> today’s close on the next trading day.";
+    const captions = [...views.map(v => v.caption), prediction].map((text, i) => {
+      const row = document.createElement("div");
+      const heading = i < views.length ? "Layer " + views[i].layer : "Prediction";
+      row.innerHTML = '<span class="gn-label">' + heading + '</span><span>' + text + '</span>';
+      row.style.visibility = "hidden";
+      return row;
+    });
+    sayEl.replaceChildren(...captions);
+    function reveal(index) {
+      phase.textContent = index < views.length ? "Layer " + views[index].layer + " / 2" : "Prediction";
+      captions.forEach((row, i) => {
+        if (i <= index) row.style.visibility = "visible";
+      });
+    }
+
     names.forEach(n => {
-      setNode(n, n === c ? "sel" : direct.includes(n) ? "h1" : outer.has(n) ? "h2" : "out");
+      setNode(n, n === c ? "sel" : direct.includes(n) ? "h1" : "out");
       nodeEl[n].setAttribute("aria-pressed", String(n === c));
     });
-    EDGES.forEach(([a,b]) => setEdge(a,b,"far"));
-    paths.forEach(p => setEdge(p.from, p.to, "rf"));
-    const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
-    let secondShown = false;
-    if (!reduce) {
-      describe("Layer 1 / 2", "Each neighbour of <b>" + c + "</b> gathers information from its own neighbours.");
+    function showView(index) {
+      const view = views[index];
+      gD.replaceChildren();
+      EDGES.forEach(([a,b]) => setEdge(a,b,"far"));
+      if (index > 0) {
+        outer.forEach(n => setNode(n, "h2"));
+        neighbours.forEach(({from,to,weight}) => {
+          if (outer.has(from)) setEdge(from, to, "rf", 0.8 + 5 * weight);
+        });
+      }
+      if (!reduce) reveal(index);
+      for (const p of view.paths) {
+        // Opposing messages share a line. Separate the dots as they cross.
+        const reverse = view.paths.find(q => q.from === p.to && q.to === p.from);
+        const width = reverse ? (p.weight + reverse.weight) / 2 : p.weight;
+        setEdge(p.from, p.to, "att", 0.8 + 5 * width);
+        p.offset = reverse ? 5 : 0;
+        if (!reduce) p.dot = el("circle", {r: 2.6 + 2 * p.weight, class: "msg"}, gD);
+      }
     }
 
     const start = performance.now();
+    const duration = 1800;
+    let current = -1;
     function draw(now) {
-      const elapsed = reduce ? prediction : now - start;
-      if (!secondShown && elapsed >= layerTwo && elapsed < prediction) {
-        secondShown = true;
-        describe("Layer 2 / 2", "<b>" + c + "</b> combines updates from " +
-          count(direct.length, "direct neighbour") + ", including information from " +
-          count(outer.size, "stock") + " two hops away.");
+      const elapsed = reduce ? views.length * duration : Math.max(0, now - start);
+      const index = Math.min(views.length - 1, Math.floor(elapsed / duration));
+      if (index !== current) {
+        showView(index);
+        current = index;
       }
-      for (const p of paths) {
-        if (elapsed < p.start || p.done) continue;
-        if (!p.active) {
-          p.active = true;
-          setEdge(p.from, p.to, "att", 0.8 + 5 * p.weight);
-        }
-        const t = Math.min(1, (elapsed - p.start) / duration);
+      if (elapsed < views.length * duration) {
+        const t = (elapsed % duration) / duration;
         const k = t * t * (3 - 2 * t);
-        const a = NODES[p.from], b = NODES[p.to];
-        p.dot.setAttribute("cx", a[0] + (b[0] - a[0]) * k);
-        p.dot.setAttribute("cy", a[1] + (b[1] - a[1]) * k);
-        p.dot.setAttribute("opacity", 1);
-        if (t === 1) {
-          p.done = true;
-          p.dot.remove();
-          if (p.to !== c) setEdge(p.from, p.to, "rf", 0.8 + 5 * p.weight);
+        for (const p of views[index].paths) {
+          const a = NODES[p.from], b = NODES[p.to];
+          const dx = b[0] - a[0], dy = b[1] - a[1];
+          const offset = p.offset * Math.sin(Math.PI * k) / Math.hypot(dx, dy);
+          p.dot.setAttribute("cx", a[0] + dx * k - dy * offset);
+          p.dot.setAttribute("cy", a[1] + dy * k + dx * offset);
         }
-      }
-      if (elapsed < prediction) {
         frame = requestAnimationFrame(draw);
       } else {
-        const label = (100 * sigmoid(-1.85 + 4 * second.values[c])).toFixed(1) + "%";
+        gD.replaceChildren();
         showBadge(c, label);
-        describe("Prediction", "The model gives <b>" + c + "</b> a <b>" + label +
-          "</b> chance of closing <b>3% or more</b> below today’s close on the next trading day.");
+        reveal(views.length);
       }
     }
     draw(start);
