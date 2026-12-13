@@ -87,7 +87,7 @@
     </div>
     <figcaption>
       <div class="gn-say" aria-live="polite">Select a stock to see how its neighbours influence its forecast.</div>
-      Thicker edges indicate higher attention weights. All data are synthetic. <span class="gn-next" hidden>Click another stock to explore its forecast.</span>
+      <span class="gn-next" hidden>Select another stock to see how its neighbours influence its forecast.</span> Thicker edges indicate higher attention weights. All data are synthetic.
     </figcaption>`;
   art.appendChild(fig);
   var stage = fig.querySelector(".gn-stage");
