@@ -1,9 +1,5 @@
-/* GNN downside forecasting: what one stock's prediction is a function of.
-   A small, hand-drawn correlation graph of NIFTY stocks. Clicking a stock plays a two-layer
-   graph-attention forward pass as seen from that stock: layer 1 updates it and (at the same
-   moment) each of its neighbours from their own neighbours; layer 2 updates it again from the
-   now-informed neighbours. Edge widths are attention weights. Edges, weights and the
-   probability are illustrative, not computed from market data. */
+/* Interactive two-layer graph attention demo. Synthetic returns, hand-drawn
+   graph and hand-set model parameters. No market data. */
 (function () {
   var art = document.getElementById("graph-learning");
   if (!art) return;
@@ -34,19 +30,45 @@
   var SECTORS = [["IT", 22, 104], ["energy", 22, 262], ["private banks", 420, 222], ["NBFC", 318, 292],
                  ["PSU banks", 668, 124], ["autos", 586, 284], ["metals", 862, 274]];
 
-  var names = Object.keys(NODES), nbr = {};
-  names.forEach(function (n) { nbr[n] = []; });
-  EDGES.forEach(function (e) { nbr[e[0]].push(e[1]); nbr[e[1]].push(e[0]); });
 
-  // deterministic stand-ins for learned quantities
+  const names = Object.keys(NODES);
+  const sigmoid = x => 1 / (1 + Math.exp(-x));
+  const byName = fn => Object.fromEntries(names.map(n => [n, fn(n)]));
+  const nbr = byName(() => []);
+  EDGES.forEach(([a,b]) => {
+    nbr[a].push(b);
+    nbr[b].push(a);
+  });
+  const series = byName(n => Array.from({length: 20}, (_, i) => 2.4 * (hash(i + '/' + n) - .5)));
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
-  function attention(recv) {          // softmax over the receiver's neighbours
-    var ws = nbr[recv].map(function (s) { return Math.exp(2.2 * hash(recv + ">" + s)); }), z = 0;
-    ws.forEach(function (w) { z += w; });
-    var out = {}; nbr[recv].forEach(function (s, i) { out[s] = ws[i] / z; });
-    return out;
+
+  // Scalar GRU. Larger hidden values encode more downside pressure.
+  function encode(returns) {
+    return returns.reduce((h, x) => {
+      const z = sigmoid(-.65 + .16*x + .12*h);
+      const r = sigmoid(.4 - .2*x + .15*h);
+      return z*h + (1-z)*Math.tanh(-.35*x + .28*r*h);
+    }, 0);
   }
-  function prob(n) { return 0.08 + 0.34 * hash("p:" + n); }
+
+  function layer(input, scale) {
+    const weights = {};
+    const values = byName(n => {
+      const scores = nbr[n].map(m => Math.exp(scale * Math.tanh(2*input[m] + .5*input[n])));
+      const sum = scores.reduce((a,b) => a+b, 0);
+      weights[n] = {};
+      let message = 0;
+      nbr[n].forEach((m,i) => {
+        weights[n][m] = scores[i] / sum;
+        message += weights[n][m] * input[m];
+      });
+      return Math.tanh(.45*input[n] + .65*message);
+    });
+    return {weights, values};
+  }
+
+  const first = layer(byName(n => encode(series[n])), 1.4);
+  const second = layer(first.values, 1.8);
 
   // ---------- markup ------------------------------------------------------------------------
   function el(tag, attrs, parent) {
@@ -57,13 +79,14 @@
   }
   var fig = document.createElement("figure");
   fig.className = "gn";
-  fig.innerHTML = '<p class="gn-hint">swipe sideways to see the whole graph &rarr;</p>' +
-    '<div class="gn-scroll"><div class="gn-stage"></div></div>' +
-    '<div class="gn-legend" aria-hidden="true"><span><i class="k0"></i>selected stock</span>' +
-    '<span><i class="k1"></i>neighbour (1 hop)</span><span><i class="k2"></i>neighbour of a neighbour (2 hops)</span>' +
-    '<span><i class="ke"></i>edge width = attention weight</span></div>' +
-    '<p class="gn-say" aria-live="polite"></p>' +
-    "<figcaption>An illustration of how a two-layer graph attention network sees the market. The stocks are real NIFTY names, but the edges, attention weights and probabilities are illustrative, not computed from market data.</figcaption>";
+
+  fig.innerHTML = `
+    <div class="gn-frame">
+      <div class="gn-scroll"><div class="gn-stage"></div></div>
+      <span class="gn-phase"></span>
+    </div>
+    <p class="gn-say" aria-live="polite">Select a stock to see which neighbours inform its forecast.</p>
+    <figcaption>Illustrative example using synthetic data. Thicker lines indicate greater attention.</figcaption>`;
   art.appendChild(fig);
   var stage = fig.querySelector(".gn-stage");
   var svg = el("svg", { viewBox: "0 0 " + VW + " " + VH, role: "group",
@@ -77,9 +100,9 @@
   });
   var edgeEl = {};
   function key(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
-  EDGES.forEach(function (e) {
-    var a = NODES[e[0]], b = NODES[e[1]];
-    edgeEl[key(e[0], e[1])] = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "edge" }, gE);
+  EDGES.forEach(([from, to]) => {
+    const a = NODES[from], b = NODES[to];
+    edgeEl[key(from, to)] = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "edge" }, gE);
   });
   var nodeEl = {};
   function pillW(n) { return n.length * 6.6 + 16; }
@@ -89,23 +112,21 @@
                       "aria-label": n + ": show what its prediction depends on" }, gN);
     el("rect", { x: -w / 2, y: -10, width: w, height: 20, rx: 10 }, g);
     var t = el("text", { y: 3.8, "text-anchor": "middle" }, g); t.textContent = n;
-    g.addEventListener("click", function () { run(n); });
-    g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); run(n); } });
+    g.addEventListener("click", function () { selectTarget(n); });
+    g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selectTarget(n); } });
     nodeEl[n] = g;
   });
-  var tag = el("g", { class: "ptag", opacity: 0 }, gT);
+  var tag = el("g", { "aria-hidden": "true", class: "ptag", opacity: 0 }, gT);
   var tagR = el("rect", { y: -9, height: 18, rx: 4 }, tag), tagT = el("text", { y: 3.6, "text-anchor": "middle" }, tag);
 
   var sayEl = fig.querySelector(".gn-say");
-  function say(s) { sayEl.innerHTML = s; }
-
-  // narrow screens: the stage scrolls sideways; centre the chosen stock unless the reader is panning
-  var strip = fig.querySelector(".gn-scroll"), userPanned = false;
-  ["wheel", "touchmove"].forEach(function (ev) { strip.addEventListener(ev, function () { userPanned = true; }, { passive: true }); });
-  function follow(x) {
-    if (userPanned || strip.scrollWidth <= strip.clientWidth + 1) return;
-    strip.scrollTo({ left: x / VW * strip.scrollWidth - strip.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
+  const phase = fig.querySelector(".gn-phase");
+  function describe(step, caption) {
+    phase.textContent = step;
+    sayEl.innerHTML = caption;
   }
+
+  const strip = fig.querySelector(".gn-scroll");
 
   // ---------- drawing state -----------------------------------------------------------------
   function setNode(n, cls) { nodeEl[n].setAttribute("class", "node" + (cls ? " " + cls : "")); }
@@ -114,93 +135,90 @@
     e.setAttribute("class", "edge" + (cls ? " " + cls : ""));
     e.style.strokeWidth = w ? w.toFixed(2) : "";
   }
-  function clear() {
-    names.forEach(function (n) { setNode(n, ""); });
-    EDGES.forEach(function (e) { setEdge(e[0], e[1], "", 0); });
+  // Trace only the inward paths that bring new stocks into the target's neighbourhood.
+  let frame;
+  function selectTarget(c) {
+    cancelAnimationFrame(frame);
+    gD.replaceChildren();
     tag.setAttribute("opacity", 0);
-    while (gD.firstChild) gD.removeChild(gD.firstChild);
-  }
-  function width(a) { return 1 + 6 * a; }
-  function plural(k, one, many) { return k + " " + (k === 1 ? one : many); }
+    tagT.textContent = "";
+    if (strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({left: NODES[c][0] / VW * strip.scrollWidth - strip.clientWidth / 2,
+                      behavior: reduce ? "auto" : "smooth"});
+    }
 
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
-  function tween(ms, fn) {
-    return new Promise(function (res) {
-      if (reduce) { fn(1); res(); return; }
-      var t0 = performance.now();
-      (function step(now) {
-        var t = Math.min(1, (now - t0) / ms); fn(t);
-        if (t < 1) requestAnimationFrame(step); else res();
-      })(t0);
-    });
-  }
-  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-
-  // one aggregation: messages travel from each sender to its receiver; edge width = attention
-  function aggregate(pairs, ms, id) {
-    var dots = pairs.map(function (p) {
-      setEdge(p.from, p.to, "att", width(p.a));
-      setNode(p.to, (nodeEl[p.to].getAttribute("class").replace(/\bnode\b|\brecv\b/g, "").trim() + " recv").trim());
-      return { p: p, c: el("circle", { r: (1.6 + 3 * p.a).toFixed(2), class: "msg" }, gD) };
-    });
-    return tween(ms, function (t) {
-      if (id !== runId) return;
-      var k = ease(t);
-      dots.forEach(function (d) {
-        var a = NODES[d.p.from], b = NODES[d.p.to];
-        d.c.setAttribute("cx", (a[0] + (b[0] - a[0]) * k).toFixed(1));
-        d.c.setAttribute("cy", (a[1] + (b[1] - a[1]) * k).toFixed(1));
-        d.c.setAttribute("opacity", (t < 0.85 ? 1 : (1 - t) / 0.15).toFixed(2));
+    const direct = nbr[c];
+    const outer = new Set();
+    const paths = [];
+    const duration = 1800;
+    const layerTwo = 400 + duration;
+    const prediction = layerTwo + duration;
+    function addPath(from, to, weight, start) {
+      const dot = el("circle", {r: 2.6 + 2 * weight, class: "msg", opacity: 0}, gD);
+      paths.push({from, to, weight, start, dot});
+    }
+    direct.forEach(n => {
+      nbr[n].forEach(m => {
+        if (m === c || direct.includes(m)) return;
+        outer.add(m);
+        addPath(m, n, first.weights[n][m], 400);
       });
-    }).then(function () { dots.forEach(function (d) { if (d.c.parentNode) gD.removeChild(d.c); }); });
-  }
-
-  var runId = 0;
-  async function run(c) {
-    var id = ++runId;
-    clear(); userPanned = false; follow(NODES[c][0]);
-    var hop1 = nbr[c].slice(), seen = {}; seen[c] = 1; hop1.forEach(function (n) { seen[n] = 1; });
-    var hop2 = [];
-    hop1.forEach(function (n) { nbr[n].forEach(function (m) { if (!seen[m]) { seen[m] = 1; hop2.push(m); } }); });
-    var a0 = attention(c);
-
-    setNode(c, "sel");
-    hop1.forEach(function (n) { setNode(n, "h1"); });
-    say("<b>Layer 1.</b> " + c + " updates its features from its " +
-        plural(hop1.length, "neighbour", "neighbours") + ", weighting each by attention.");
-    await aggregate(hop1.map(function (n) { return { from: n, to: c, a: a0[n] }; }), 1700, id);
-    if (id !== runId) return;
-    await sleep(450); if (id !== runId) return;
-
-    EDGES.forEach(function (e) { setEdge(e[0], e[1], "", 0); });
-    hop2.forEach(function (m) { setNode(m, "h2"); });
-    say("<b>Layer 1, same step.</b> Each neighbour also updates from <em>its</em> neighbours, so information from " +
-        plural(hop2.length, "stock", "stocks") + " two hops away flows in.");
-    var pairs = [];
-    hop1.forEach(function (n) { var an = attention(n); nbr[n].forEach(function (m) { pairs.push({ from: m, to: n, a: an[m] }); }); });
-    await aggregate(pairs, 1900, id);
-    if (id !== runId) return;
-    await sleep(450); if (id !== runId) return;
-
-    EDGES.forEach(function (e) { setEdge(e[0], e[1], "", 0); });
-    say("<b>Layer 2.</b> " + c + " updates again from its neighbours, which now carry what they gathered from theirs.");
-    await aggregate(hop1.map(function (n) { return { from: n, to: c, a: a0[n] }; }), 1700, id);
-    if (id !== runId) return;
-    finish(c, hop1, hop2, a0);
-  }
-
-  function finish(c, hop1, hop2, a0) {
-    names.forEach(function (n) { setNode(n, "out"); });
-    EDGES.forEach(function (e) { setEdge(e[0], e[1], "far", 0); });
-    hop2.forEach(function (m) { setNode(m, "h2"); });
-    hop1.forEach(function (n) {
-      setNode(n, "h1");
-      nbr[n].forEach(function (m) { if (m !== c && (hop1.indexOf(m) >= 0 || hop2.indexOf(m) >= 0)) setEdge(n, m, "rf", 0); });
+      addPath(n, c, second.weights[c][n], layerTwo);
     });
-    hop1.forEach(function (n) { setEdge(c, n, "att", width(a0[n])); });
-    setNode(c, "sel");
 
-    var p = prob(c), label = "p = " + p.toFixed(2), w = label.length * 6.6 + 12, pos = NODES[c];
+    names.forEach(n => {
+      setNode(n, n === c ? "sel" : direct.includes(n) ? "h1" : outer.has(n) ? "h2" : "out");
+      nodeEl[n].setAttribute("aria-pressed", String(n === c));
+    });
+    EDGES.forEach(([a,b]) => setEdge(a,b,"far"));
+    paths.forEach(p => setEdge(p.from, p.to, "rf"));
+    const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+    let secondShown = false;
+    if (!reduce) {
+      describe("Layer 1 / 2", "Each neighbour of <b>" + c + "</b> gathers information from its own neighbours.");
+    }
+
+    const start = performance.now();
+    function draw(now) {
+      const elapsed = reduce ? prediction : now - start;
+      if (!secondShown && elapsed >= layerTwo && elapsed < prediction) {
+        secondShown = true;
+        describe("Layer 2 / 2", "<b>" + c + "</b> combines updates from " +
+          count(direct.length, "direct neighbour") + ", including information from " +
+          count(outer.size, "stock") + " two hops away.");
+      }
+      for (const p of paths) {
+        if (elapsed < p.start || p.done) continue;
+        if (!p.active) {
+          p.active = true;
+          setEdge(p.from, p.to, "att", 0.8 + 5 * p.weight);
+        }
+        const t = Math.min(1, (elapsed - p.start) / duration);
+        const k = t * t * (3 - 2 * t);
+        const a = NODES[p.from], b = NODES[p.to];
+        p.dot.setAttribute("cx", a[0] + (b[0] - a[0]) * k);
+        p.dot.setAttribute("cy", a[1] + (b[1] - a[1]) * k);
+        p.dot.setAttribute("opacity", 1);
+        if (t === 1) {
+          p.done = true;
+          p.dot.remove();
+          if (p.to !== c) setEdge(p.from, p.to, "rf", 0.8 + 5 * p.weight);
+        }
+      }
+      if (elapsed < prediction) {
+        frame = requestAnimationFrame(draw);
+      } else {
+        const label = (100 * sigmoid(-1.85 + 4 * second.values[c])).toFixed(1) + "%";
+        showBadge(c, label);
+        describe("Prediction", "The model gives <b>" + c + "</b> a <b>" + label +
+          "</b> chance of closing <b>3% or more</b> below today’s close on the next trading day.");
+      }
+    }
+    draw(start);
+  }
+
+  function showBadge(c, label) {
+    var w = label.length * 7 + 12, pos = NODES[c];
     tagT.textContent = label; tagR.setAttribute("x", -w / 2); tagR.setAttribute("width", w);
     // put the tag where it covers the fewest pills and edges: above, below, right, then left
     var best = null;
@@ -219,10 +237,5 @@
     });
     tag.setAttribute("transform", "translate(" + best.x + " " + best.y + ")");
     tag.setAttribute("opacity", 1);
-    say("<b>" + c + "</b>: predicted probability of a next-day drop past the threshold, <b>" + p.toFixed(2) +
-        "</b>. It is a function of " + c + "&rsquo;s own history, its " + plural(hop1.length, "neighbour", "neighbours") + " (darker) and " +
-        plural(hop2.length, "stock", "stocks") + " two hops away (lighter). Nothing else in the graph reaches it.");
   }
-
-  say("Click any stock to see what its prediction depends on.");
 })();
